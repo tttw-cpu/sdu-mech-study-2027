@@ -127,9 +127,91 @@ function updateProgress() {
   byId("study-progress").value = reviewed.size;
 }
 
-function studyBlock(heading, content, extraClass = "") {
+const mathNamespace = "http://www.w3.org/1998/Math/MathML";
+
+function mathNode(tag, ...children) {
+  const node = document.createElementNS(mathNamespace, tag);
+  node.append(...children);
+  return node;
+}
+
+function mathTokens(text) {
+  const tokens = text.match(/[\p{L}\p{M}]+(?:_(?:\{[^{}]+\}|[\p{L}\d]+))?(?:\^[a-zA-Z0-9]+)?|\d+(?:\.\d+)?|[^\s]/gu) || [];
+  return tokens.map((token) => {
+    if (/^\d/.test(token)) return mathNode("mn", token);
+    if (!/^\p{L}/u.test(token)) return mathNode("mo", token);
+    const [base, subscript, exponent] = token.match(/^([^_^]+)(?:_([^\^]+))?(?:\^(.+))?$/u).slice(1);
+    let symbol = mathNode(/\p{Script=Han}/u.test(base) ? "mtext" : "mi", base);
+    if (subscript) {
+      const text = subscript.replace(/^\{|\}$/g, "");
+      symbol = mathNode("msub", symbol, mathNode(/^\d+$/.test(text) ? "mn" : "mtext", text));
+    }
+    if (exponent) symbol = mathNode("msup", symbol, mathNode(/^\d+$/.test(exponent) ? "mn" : "mi", exponent));
+    return symbol;
+  });
+}
+
+function mathRow(parts) {
+  const row = mathNode("mrow");
+  for (const part of parts) {
+    if (typeof part === "string") row.append(...mathTokens(part));
+    else if (Array.isArray(part)) {
+      row.append(mathNode("mfrac", mathRow([part[0]]), mathRow([part[1]])));
+    } else {
+      row.append(mathNode("msqrt", mathRow(part.root)));
+    }
+  }
+  return row;
+}
+
+function formulaCards(formulas) {
+  const list = el("div", "formula-grid");
+  for (const [label, parts, unit, result] of formulas) {
+    const card = el("div", "formula-card");
+    const header = el("div", "formula-label");
+    header.append(el("span", "", label));
+    if (unit) header.append(el("span", "formula-unit", unit));
+    const math = mathNode("math", mathRow(parts));
+    math.setAttribute("display", "block");
+    const expression = el("div", "formula-math");
+    expression.append(math);
+    card.append(header, expression);
+    if (result) {
+      const value = mathNode("math", mathRow([result]));
+      const line = el("div", "formula-result");
+      line.append(value);
+      card.append(line);
+    }
+    list.append(card);
+  }
+  return list;
+}
+
+function studyText(text) {
+  const paragraph = el("p");
+  // Format indexed variables and powers in prose without changing the original wording.
+  const script = /([a-zA-Zα-ωΑ-Ω])_([a-zA-Z0-9α-ω]+|前|后|增|减)|\^(\d+(?:\.\d+)?|[a-zA-Z])/g;
+  let start = 0;
+  for (const match of text.matchAll(script)) {
+    paragraph.append(text.slice(start, match.index));
+    if (match[3]) {
+      paragraph.append(el("sup", "", match[3]));
+    } else {
+      const variable = el("span", "formula-variable", match[1]);
+      variable.append(el("sub", "", match[2]));
+      paragraph.append(variable);
+    }
+    start = match.index + match[0].length;
+  }
+  paragraph.append(text.slice(start));
+  return paragraph;
+}
+
+function studyBlock(heading, content, extraClass = "", formulas) {
   const block = el("div", "study-block " + extraClass);
-  block.append(el("h4", "", heading), el("p", "", content));
+  block.append(el("h4", "", heading));
+  if (formulas?.length) block.append(formulaCards(formulas));
+  if (content) block.append(studyText(content));
   return block;
 }
 
@@ -141,11 +223,13 @@ function renderTopic({ module, topic, key }, showModule) {
   summary.append(el("span", "topic-tag " + color, topic.type), el("span", "topic-name", topic.title), reviewedBadge);
   const body = el("div", "topic-body");
   if (showModule) body.append(el("p", "study-block", "所属模块 · " + module.title));
-  body.append(studyBlock("知识要点", topic.concept), studyBlock("答题提示", topic.cue, "cue"));
+  body.append(studyBlock("知识要点", topic.concept), studyBlock("答题提示", topic.cue, "cue", topic.formulas));
   const exercise = el("div", "exercise");
   const answer = el("details", "answer");
-  answer.append(el("summary", "", "查看参考答案"), el("p", "", topic.answer));
-  exercise.append(el("h4", "", "原创练习"), el("p", "", topic.question), answer);
+  answer.append(el("summary", "", "查看参考答案"));
+  if (topic.steps) answer.append(formulaCards(topic.steps));
+  if (topic.answer) answer.append(studyText(topic.answer));
+  exercise.append(el("h4", "", "原创练习"), studyText(topic.question), answer);
   const label = el("label", "done-check");
   const check = el("input");
   check.type = "checkbox";
@@ -172,7 +256,7 @@ function renderTopics() {
     const topic = entry.topic;
     if (!showAll) return entry.module.id === activeModule;
     if (type && topic.type !== type) return false;
-    const text = [entry.module.title, entry.module.group, ...Object.values(topic)].join(" ").toLowerCase();
+    const text = [entry.module.title, entry.module.group, JSON.stringify(topic)].join(" ").toLowerCase();
     return terms.every((term) => text.includes(term));
   });
   for (const button of document.querySelectorAll(".map-node, .module-link")) {

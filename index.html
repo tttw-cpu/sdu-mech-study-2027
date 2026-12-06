@@ -6,11 +6,11 @@
   <meta name="description" content="山东大学 041 机械工程学院博士申请考核备考资料，包含先进制造知识导图、题型和专业英语练习。">
   <meta name="theme-color" content="#101b1a">
   <title>山大机械考博 · 知识地图</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="fundamentals.js"></script>
-  <script defer src="advanced.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261206">
+  <script defer src="fundamentals.js?v=20261206"></script>
+  <script defer src="advanced.js?v=20261206"></script>
   <script defer src="english.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=20261206"></script>
 </head>
 <body>
   <a class="skip-link" href="#knowledge">跳到知识点</a>
@@ -98,8 +98,8 @@
             <div class="range-bounds"><span>100 r/min</span><span>2,000 r/min</span></div>
           </div>
           <div class="readouts" aria-live="polite">
-            <div class="readout"><span>切削速度 <b>v<sub>c</sub> = πDn / 1000</b></span><div><strong id="cut-speed">150.8</strong> m/min</div><meter id="cut-meter" min="0" max="1" value=".4" aria-label="当前切削速度相对所设范围的最大值"></meter></div>
-            <div class="readout"><span>轴向进给速度 <b>v<sub>f</sub> = fn</b></span><div><strong id="feed-speed">160</strong> mm/min</div><meter id="feed-meter" min="0" max="1" value=".4" aria-label="当前进给速度相对所设范围的最大值"></meter></div>
+            <div class="readout"><span>切削速度 <math><msub><mi>v</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><mi>π</mi><mi>D</mi><mi>n</mi></mrow><mn>1000</mn></mfrac></math></span><div><strong id="cut-speed">150.8</strong> m/min</div><meter id="cut-meter" min="0" max="1" value=".4" aria-label="当前切削速度相对所设范围的最大值"></meter></div>
+            <div class="readout"><span>轴向进给速度 <math><msub><mi>v</mi><mi>f</mi></msub><mo>=</mo><mi>f</mi><mi>n</mi></math></span><div><strong id="feed-speed">160</strong> mm/min</div><meter id="feed-meter" min="0" max="1" value=".4" aria-label="当前进给速度相对所设范围的最大值"></meter></div>
           </div>
         </div>
         <p id="demo-note">以给定加工直径计算。每条进度条的满格对应当前输入下 2,000 r/min 的速度。</p>
