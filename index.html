@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="山东大学 041 机械工程学院博士申请考核备考资料，包含先进制造知识导图、题型和专业英语练习。">
+  <meta name="theme-color" content="#101b1a">
+  <title>山大机械考博 · 知识地图</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="fundamentals.js"></script>
+  <script defer src="advanced.js"></script>
+  <script defer src="english.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#knowledge">跳到知识点</a>
+  <header class="masthead">
+    <div class="wrap nav-shell">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>山大机械考博</a>
+      <nav aria-label="页面导航">
+        <a href="#knowledge">知识点</a>
+        <a href="#question-types">题型索引</a>
+        <a href="#sources">招生依据</a>
+      </nav>
+      <a class="nav-progress" href="#knowledge"><span id="nav-count">0</span> 项已复习</a>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> 2027 博士备考 <b>·</b> 041 机械工程学院</p>
+          <h1 id="title">先进制造技术<br><em>知识地图</em></h1>
+          <p class="hero-desc">从切削与工艺基础，到数控、智能制造和专业英语。点开导图，查看知识点、答题思路与原创例题。</p>
+          <div class="hero-actions">
+            <a class="primary" href="#knowledge">开始复习</a>
+            <button type="button" class="ghost" data-module="english">专业英语</button>
+          </div>
+          <div class="hero-stats" aria-label="资料概况">
+            <div><strong id="module-total">—</strong><span>复习模块</span></div>
+            <div><strong id="topic-total">—</strong><span>知识点与例题</span></div>
+            <div><strong id="type-total">—</strong><span>训练题型</span></div>
+          </div>
+        </div>
+        <div class="map-board" aria-label="可点击的知识导图">
+          <div class="map-header"><span>知识导图</span><span>选择节点查看内容</span></div>
+          <div id="knowledge-map" class="map">
+            <div class="map-axis map-axis-x"></div><div class="map-axis map-axis-y"></div>
+            <div class="map-ring ring-outer"></div><div class="map-ring ring-inner"></div>
+            <div class="map-center"><span>专业综合</span><strong>908</strong><small>＋英语</small></div>
+          </div>
+          <div class="map-legend"><span><i class="base"></i>专业基础</span><span><i class="advanced"></i>先进制造</span><span><i class="english"></i>英语与考核</span></div>
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      <aside class="notice" aria-label="考核范围说明">
+        <span class="notice-symbol" aria-hidden="true">i</span>
+        <p><strong>按往年科目备考。</strong> 以 908《先进制造技术基础》为主线，英语阅读、翻译、表达用于备练。截至 2026 年 11 月 29 日，2027 年考核细则待公布。</p>
+        <a href="#sources">查看依据</a>
+      </aside>
+      <section id="knowledge" class="section" aria-labelledby="knowledge-heading">
+        <div class="section-head">
+          <div><h2 id="knowledge-heading">知识点与例题</h2><p>先回忆原理，再动笔作答，最后展开参考答案。</p></div>
+          <div class="progress-card" aria-label="复习进度">
+            <label for="study-progress">复习进度 <strong id="progress-label"></strong></label>
+            <progress id="study-progress" value="0" max="1"></progress>
+          </div>
+        </div>
+        <div class="explorer">
+          <aside class="module-pane" aria-label="知识目录">
+            <div class="pane-title">知识目录</div>
+            <div id="modules"></div>
+          </aside>
+          <div class="topic-pane">
+            <form class="filters" role="search">
+              <label class="search-box"><span class="search-icon" aria-hidden="true"></span><span class="sr-only">搜索全部知识点</span><input id="search" type="search" placeholder="搜索知识点，例如 尺寸链、磨削、翻译" autocomplete="off"></label>
+              <label class="type-filter"><span class="sr-only">按训练题型筛选</span><select id="type-filter"><option value="">全部题型</option></select></label>
+            </form>
+            <div id="topic-view"></div>
+            <noscript><p>请启用 JavaScript 查看导图和题目。</p></noscript>
+          </div>
+        </div>
+      </section>
+      <section id="cutting-demo" class="section demo" aria-labelledby="demo-title">
+        <div class="section-head">
+          <div><h2 id="demo-title">车削参数演算</h2><p>改变主轴转速，观察切削速度和轴向进给速度如何随之变化。</p></div>
+          <button class="outline" type="button" data-module="cut">查看切削与刀具</button>
+        </div>
+        <div class="demo-grid">
+          <div class="inputs">
+            <div class="input-pair">
+              <label>工件直径 D <span>mm</span><input id="diameter" type="number" value="60" min="1" max="1000" step="any" inputmode="decimal"></label>
+              <label>进给量 f <span>mm/r</span><input id="feed" type="number" value="0.20" min="0.01" max="10" step="any" inputmode="decimal"></label>
+            </div>
+            <label class="range-label" for="rpm">主轴转速 n <output id="rpm-out" for="rpm">800 r/min</output></label>
+            <input type="range" id="rpm" min="100" max="2000" value="800" step="50">
+            <div class="range-bounds"><span>100 r/min</span><span>2,000 r/min</span></div>
+          </div>
+          <div class="readouts" aria-live="polite">
+            <div class="readout"><span>切削速度 <b>v<sub>c</sub> = πDn / 1000</b></span><div><strong id="cut-speed">150.8</strong> m/min</div><meter id="cut-meter" min="0" max="1" value=".4" aria-label="当前切削速度相对所设范围的最大值"></meter></div>
+            <div class="readout"><span>轴向进给速度 <b>v<sub>f</sub> = fn</b></span><div><strong id="feed-speed">160</strong> mm/min</div><meter id="feed-meter" min="0" max="1" value=".4" aria-label="当前进给速度相对所设范围的最大值"></meter></div>
+          </div>
+        </div>
+        <p id="demo-note">以给定加工直径计算。每条进度条的满格对应当前输入下 2,000 r/min 的速度。</p>
+      </section>
+      <section id="question-types" class="section" aria-labelledby="types-heading">
+        <div class="section-head"><div><h2 id="types-heading">题型索引</h2><p>按答题动作练习。点击题型，可查看相关知识点与例题。</p></div></div>
+        <div id="types" class="type-grid"></div>
+      </section>
+      <section id="sources" class="section source-section" aria-labelledby="source-heading">
+        <div class="section-head"><div><h2 id="source-heading">招生依据与英语准备</h2><p>查阅年份与适用范围，再决定哪些材料和题型需要优先准备。</p></div></div>
+        <div class="source-grid">
+          <article><h3>专业综合</h3><p>2025、2026 年目录显示，041 院的 080200 机械工程与 085500 机械多数方向使用 908《先进制造技术基础》，工业设计方向另有 909 选项。</p><a href="https://www.yz.sdu.edu.cn/2025boshimulu.pdf#page=37" target="_blank" rel="noopener">2025 年专业目录 · 37–38 页</a><a href="https://www.yz.sdu.edu.cn/info/1011/1284.htm" target="_blank" rel="noopener">2026 年专业目录入口</a></article>
+          <article><h3>英语与外语证明</h3><p>2026 年校级报名通知将外语水平证明列为申请材料。041 学院 2020 年方案曾采用外语成绩认定。英语笔试、翻译和口语的形式，以 2027 年具体通知为准。</p><a href="https://www.yz.sdu.edu.cn/info/1022/1296.htm" target="_blank" rel="noopener">2026 年学校报名通知</a><a href="https://mech.sdu.edu.cn/info/1097/130906.htm" target="_blank" rel="noopener">2020 年学院实施方案</a></article>
+          <article><h3>今年考核安排</h3><p>2026 年学院实施方案为附件公告。2027 年报名、笔试时长、题型和英语考核安排，发布后以学院和学校文件为准。</p><a href="https://mech.sdu.edu.cn/info/1097/138131.htm" target="_blank" rel="noopener">2026 年学院实施方案公告</a><a href="https://www.mech.sdu.edu.cn/rcpy/yjsjy.htm" target="_blank" rel="noopener">学院研究生教育公告</a><a href="https://www.yz.sdu.edu.cn/bszs/zsjz.htm" target="_blank" rel="noopener">学校博士招生章程栏目</a></article>
+        </div>
+        <p class="sources-note">网页按往年科目名称整理复习内容，题型和例题为原创练习。目前公开资料未能核实完整考博真题及逐章大纲。</p>
+      </section>
+    </div>
+  </main>
+  <footer><div class="wrap"><span>山大机械考博 · 知识地图</span><span>复习记录保存在当前浏览器</span></div></footer>
+</body>
+</html>
