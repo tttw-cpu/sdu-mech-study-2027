@@ -1,132 +1,73 @@
 "use strict";
 
-const modules = [
-  ...(window.studyFundamentals || []),
-  ...(window.studyAdvanced || []),
-  ...(window.studyEnglish || [])
-];
-const groupColors = {
-  "专业基础": "base",
-  "先进制造": "advanced",
-  "英语与考核": "english"
-};
-const types = [
-  ["概念辨析", "说清定义和适用条件，再给出关键区别。也可用来练名词解释、填空与判断。", "base"],
-  ["计算推导", "列出已知量与单位，写模型和代入过程，检查结果量纲。", "base"],
-  ["工艺设计", "从材料、形状和精度出发，安排基准、工序和检验。", "base"],
-  ["误差诊断", "按误差源提出假设，控制变量并说明如何验证。", "base"],
-  ["比较论述", "用共同指标比较机理、适用工况和成本，给出取舍。", "advanced"],
-  ["英语阅读", "从摘要提取目的、方法、定量结果与限制。", "english"],
-  ["英汉互译", "保留术语、单位、比较对象及原文的因果强度。", "english"],
-  ["英语表达", "用完整短句说明研究问题、个人贡献、结果与下一步。", "english"],
-  ["材料准备", "核对外语证明及科研材料的有效性、格式和版本。", "english"]
-];
-const byId = (id) => document.getElementById(id);
-const search = byId("search");
-const typeFilter = byId("type-filter");
-const topicView = byId("topic-view");
+const modules = [...window.studyFundamentals, ...window.studyAdvanced];
+const exams = window.mockExams;
 const entries = modules.flatMap((module) => module.topics.map((topic, index) => ({
-  module, topic, key: module.id + "-" + (index + 1)
+  module, topic, key: `${module.id}-${index + 1}`
 })));
-const progressKey = "sdu-mech-study-2027-reviewed";
-let activeModule = modules[0]?.id || "";
-let reviewed = readProgress();
+const storagePrefix = "sdu-mech-study-2027-v2:";
+const byId = (id) => document.getElementById(id);
+const directory = byId("module-directory");
+const map = byId("module-map");
+const search = byId("search");
+const statusFilter = byId("status-filter");
+const topicRows = new Map();
+const moduleRows = new Map();
+const examRows = new Map();
+const sessionValues = new Map();
+const optionLetters = "ABCD";
 
-function readProgress() {
+function savedValue(key) {
+  if (sessionValues.has(key)) return sessionValues.get(key);
   try {
-    const saved = JSON.parse(localStorage.getItem(progressKey) || "[]");
-    return new Set(Array.isArray(saved) ? saved.filter((key) => entries.some((entry) => entry.key === key)) : []);
+    return localStorage.getItem(storagePrefix + key);
   } catch {
-    return new Set();
+    showStorageWarning();
+    return null;
   }
 }
 
-function el(tag, className, content) {
+function saveValue(key, value) {
+  const text = String(value);
+  try {
+    localStorage.setItem(storagePrefix + key, text);
+  } catch {
+    sessionValues.set(key, text);
+    showStorageWarning();
+  }
+}
+
+function showStorageWarning() {
+  byId("save-note").textContent = "当前浏览器无法保存进度，刷新或关闭网页后，本次记录会丢失。";
+}
+
+const topicPassed = (key) => savedValue("topic:" + key) === "passed";
+
+function examBest(id) {
+  const score = Number(savedValue("exam:" + id));
+  return Number.isInteger(score) && score > 0 && score <= 100 ? score : 0;
+}
+
+function el(tag, className = "", content) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (content !== undefined) node.textContent = content;
   return node;
 }
 
-function moduleButton(module, isMap) {
-  const button = el("button", (isMap ? "map-node " : "module-link ") + groupColors[module.group]);
-  button.type = "button";
-  button.dataset.module = module.id;
-  if (isMap) button.setAttribute("aria-label", module.title);
-  button.append(el("span", "module-dot"), el("span", "", isMap ? module.short : module.title));
-  if (!isMap) button.append(el("span", "count", module.topics.length));
-  return button;
+function link(href, label, className) {
+  const anchor = el("a", className, label);
+  anchor.href = href;
+  return anchor;
 }
 
-function buildMap() {
-  const map = byId("knowledge-map");
-  const positions = {
-    cut: [17, 28], process: [13, 50], quality: [17, 72], assemble: [32, 87],
-    precision: [32, 13], special: [68, 13], digital: [84, 28], intelligent: [87, 50],
-    english: [83, 72], interview: [68, 87]
-  };
-  const spokes = [];
-  for (const module of modules) {
-    if (!positions[module.id]) continue;
-    const [x, y] = positions[module.id];
-    const spoke = el("div", "spoke");
-    const button = moduleButton(module, true);
-    button.style.left = x + "%";
-    button.style.top = y + "%";
-    spokes.push({ spoke, button, x, y });
-    map.append(spoke, button);
-  }
-  const alignSpokes = () => {
-    const { width, height } = map.getBoundingClientRect();
-    for (const { spoke, button, x, y } of spokes) {
-      const inset = button.offsetWidth / 2 + 2;
-      const left = Math.max(inset, Math.min(x * width / 100, width - inset));
-      const dx = left - width / 2;
-      const dy = (y - 50) * height / 100;
-      button.style.left = left + "px";
-      spoke.style.width = Math.hypot(dx, dy) + "px";
-      spoke.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
-    }
-  };
-  alignSpokes();
-  if ("ResizeObserver" in window) new ResizeObserver(alignSpokes).observe(map);
-  else window.addEventListener("resize", alignSpokes);
+function button(label, className, type = "button") {
+  const control = el("button", className, label);
+  control.type = type;
+  return control;
 }
 
-function buildDirectory() {
-  const directory = byId("modules");
-  for (const group of Object.keys(groupColors)) {
-    const section = el("div", "module-group");
-    section.append(el("h3", "", group));
-    modules.filter((module) => module.group === group).forEach((module) => section.append(moduleButton(module, false)));
-    directory.append(section);
-  }
-}
-
-function buildTypes() {
-  for (const [name, approach, color] of types) {
-    const count = entries.filter(({ topic }) => topic.type === name).length;
-    if (!count) continue;
-    const option = el("option", "", name);
-    option.value = name;
-    typeFilter.append(option);
-    const button = el("button", "type-card " + color);
-    button.type = "button";
-    button.dataset.type = name;
-    const title = el("span", "type-title");
-    title.append(el("span", "module-dot"), el("span", "", name), el("span", "type-count", count + " 项"));
-    button.append(title, el("p", "", approach));
-    byId("types").append(button);
-  }
-}
-
-function updateProgress() {
-  byId("nav-count").textContent = reviewed.size;
-  byId("progress-label").textContent = reviewed.size + " / " + entries.length;
-  byId("study-progress").max = entries.length || 1;
-  byId("study-progress").value = reviewed.size;
-}
-
+// The formula renderer is kept with the knowledge cards.
 const mathNamespace = "http://www.w3.org/1998/Math/MathML";
 
 function mathNode(tag, ...children) {
@@ -166,7 +107,7 @@ function mathRow(parts) {
 
 function formulaCards(formulas) {
   const list = el("div", "formula-grid");
-  for (const [label, parts, unit, result] of formulas) {
+  for (const [label, parts, unit] of formulas) {
     const card = el("div", "formula-card");
     const header = el("div", "formula-label");
     header.append(el("span", "", label));
@@ -176,19 +117,13 @@ function formulaCards(formulas) {
     const expression = el("div", "formula-math");
     expression.append(math);
     card.append(header, expression);
-    if (result) {
-      const value = mathNode("math", mathRow([result]));
-      const line = el("div", "formula-result");
-      line.append(value);
-      card.append(line);
-    }
     list.append(card);
   }
   return list;
 }
 
-function studyText(text) {
-  const paragraph = el("p");
+function studyText(text, tag = "p") {
+  const paragraph = el(tag);
   // Format indexed variables and powers in prose without changing the original wording.
   const script = /([a-zA-Zα-ωΑ-Ω])_([a-zA-Z0-9α-ω]+|前|后|增|减)|\^(\d+(?:\.\d+)?|[a-zA-Z])/g;
   let start = 0;
@@ -207,124 +142,311 @@ function studyText(text) {
   return paragraph;
 }
 
-function studyBlock(heading, content, extraClass = "", formulas) {
-  const block = el("div", "study-block " + extraClass);
-  block.append(el("h4", "", heading));
-  if (formulas?.length) block.append(formulaCards(formulas));
-  if (content) block.append(studyText(content));
-  return block;
+function explanationList(points) {
+  const list = el("ul", "study-points");
+  for (const point of points) list.append(studyText(point, "li"));
+  return list;
 }
 
-function renderTopic({ module, topic, key }, showModule) {
-  const color = groupColors[module.group];
-  const card = el("details", "topic-card");
-  const summary = el("summary");
-  const reviewedBadge = el("span", "reviewed", reviewed.has(key) ? "已复习" : "");
-  summary.append(el("span", "topic-tag " + color, topic.type), el("span", "topic-name", topic.title), reviewedBadge);
-  const body = el("div", "topic-body");
-  if (showModule) body.append(el("p", "study-block", "所属模块 · " + module.title));
-  body.append(studyBlock("知识要点", topic.concept), studyBlock("答题提示", topic.cue, "cue", topic.formulas));
-  const exercise = el("div", "exercise");
-  const answer = el("details", "answer");
-  answer.append(el("summary", "", "查看参考答案"));
-  if (topic.steps) answer.append(formulaCards(topic.steps));
-  if (topic.answer) answer.append(studyText(topic.answer));
-  exercise.append(el("h4", "", "原创练习"), studyText(topic.question), answer);
-  const label = el("label", "done-check");
-  const check = el("input");
-  check.type = "checkbox";
-  check.checked = reviewed.has(key);
-  check.addEventListener("change", () => {
-    if (check.checked) reviewed.add(key);
-    else reviewed.delete(key);
-    try { localStorage.setItem(progressKey, JSON.stringify([...reviewed])); } catch {}
-    reviewedBadge.textContent = check.checked ? "已复习" : "";
-    updateProgress();
+function buildQuestion(question, name, number) {
+  const [prompt, options, answer, explanation, topicKey] = question;
+  const field = el("fieldset", "question");
+  const legend = el("legend");
+  legend.append(studyText(number ? `${number}. ${prompt}` : prompt, "span"));
+  field.append(legend);
+  const choices = options.map((option, index) => {
+    const label = el("label", "choice");
+    const radio = el("input");
+    radio.type = "radio";
+    radio.name = name;
+    radio.value = index;
+    radio.required = index === 0;
+    label.append(radio, el("span", "choice-letter", optionLetters[index]), studyText(option, "span"));
+    field.append(label);
+    return label;
   });
-  label.append(check, document.createTextNode("标记已复习"));
-  body.append(exercise, label);
+  const review = el("div", "question-review");
+  review.hidden = true;
+  field.append(review);
+
+  function showReview(selected, includeLink = false) {
+    const correct = selected === answer;
+    const title = correct ? "答对了" : `正确答案 ${optionLetters[answer]}`;
+    review.className = "question-review " + (correct ? "is-correct" : "is-incorrect");
+    review.replaceChildren(el("strong", "", title), studyText(explanation));
+    for (const [index, choice] of choices.entries()) {
+      choice.classList.toggle("correct-choice", index === answer);
+      choice.classList.toggle("incorrect-choice", index === selected && !correct);
+    }
+    if (includeLink && topicKey) {
+      const row = topicRows.get(topicKey);
+      const back = link(`#${row.card.id}`, "复习 · " + row.entry.topic.title);
+      back.addEventListener("click", () => {
+        clearFilters();
+        row.card.open = true;
+        row.card.querySelector("summary").focus({ preventScroll: true });
+      });
+      review.append(back);
+    }
+    review.hidden = false;
+    return correct;
+  }
+
+  function clearReview() {
+    review.hidden = true;
+    for (const choice of choices) choice.classList.remove("correct-choice", "incorrect-choice");
+  }
+
+  return { field, showReview, clearReview };
+}
+
+function buildTopic(entry) {
+  const { module, topic, key } = entry;
+  const card = el("details", "topic-card");
+  card.id = "topic-" + key;
+  const summary = el("summary");
+  const badge = el("span", "topic-status");
+  const type = el("span", "topic-tag", topic.type);
+  summary.append(el("span", "topic-name", topic.title), type, badge);
+
+  const body = el("div", "topic-body");
+  const knowledge = el("div", "study-block");
+  knowledge.append(el("h4", "", "知识要点"),
+    explanationList(topic.concept.split(/(?<=[。！？])\s*/u).filter(Boolean)));
+  body.append(knowledge);
+
+  const cue = el("div", "study-block cue");
+  cue.append(el("h4", "", topic.formulas?.length ? "关键公式与条件" : "解题提示"));
+  if (topic.formulas?.length) cue.append(formulaCards(topic.formulas));
+  cue.append(studyText(topic.cue));
+  body.append(cue);
+
+  const form = el("form", "topic-test");
+  const question = buildQuestion(window.topicQuizzes[key], "answer");
+  const feedback = el("p", "topic-feedback");
+  feedback.setAttribute("role", "status");
+  const submit = button("提交答案", "action-button", "submit");
+  form.append(el("h4", "", "单点测试"), question.field, submit, feedback);
+  form.addEventListener("change", () => {
+    question.clearReview();
+    feedback.textContent = "";
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const selected = Number(new FormData(form).get("answer"));
+    if (!question.showReview(selected)) {
+      feedback.textContent = "还未通过，可以重新作答。";
+      return;
+    }
+    saveValue("topic:" + key, "passed");
+    feedback.textContent = "已通过，知识点已标记为完成。";
+    if (statusFilter.value === "todo") statusFilter.value = "";
+    updateProgress();
+    filterTopics();
+    card.scrollIntoView({ block: "nearest" });
+  });
+
+  body.append(form);
   card.append(summary, body);
+  topicRows.set(key, {
+    entry, card, badge,
+    haystack: [module.title, module.group, topic.title, topic.type, topic.concept, topic.cue,
+      topic.formulas ? JSON.stringify(topic.formulas) : ""].join(" ").toLowerCase()
+  });
   return card;
 }
 
-function renderTopics() {
-  const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const type = typeFilter.value;
-  const showAll = terms.length > 0 || Boolean(type);
-  const module = modules.find(({ id }) => id === activeModule);
-  const visible = entries.filter((entry) => {
-    const topic = entry.topic;
-    if (!showAll) return entry.module.id === activeModule;
-    if (type && topic.type !== type) return false;
-    const text = [entry.module.title, entry.module.group, JSON.stringify(topic)].join(" ").toLowerCase();
-    return terms.every((term) => text.includes(term));
-  });
-  for (const button of document.querySelectorAll(".map-node, .module-link")) {
-    button.setAttribute("aria-pressed", String(!showAll && button.dataset.module === activeModule));
+function buildModules() {
+  const topicView = byId("topic-view");
+  let group;
+  let groupNav;
+  for (const module of modules) {
+    if (module.group !== group) {
+      group = module.group;
+      groupNav = el("div", "module-group");
+      groupNav.append(el("h3", "", group));
+      directory.append(groupNav);
+    }
+
+    const id = "module-" + module.id;
+    const theme = module.group === "先进制造" ? "advanced" : "base";
+    const chapter = el("section", "chapter " + theme);
+    chapter.id = id;
+    const heading = el("h3", "", module.title);
+    heading.id = id + "-heading";
+    chapter.setAttribute("aria-labelledby", heading.id);
+    const label = el("span", "chapter-count");
+    const header = el("div", "chapter-head");
+    header.append(heading, label);
+    chapter.append(header);
+    for (const entry of entries.filter((item) => item.module === module)) chapter.append(buildTopic(entry));
+    topicView.append(chapter);
+
+    const onMap = link("#" + id, undefined, "map-link " + theme);
+    const mapValue = el("span", "map-value");
+    onMap.append(el("span", "map-dot"), el("span", "map-name", module.title), mapValue);
+    const onSidebar = link("#" + id, undefined, "module-link " + theme);
+    const sideValue = el("span", "module-value");
+    onSidebar.append(el("span", "map-dot"), el("span", "", module.title), sideValue);
+    onMap.addEventListener("click", clearFilters);
+    onSidebar.addEventListener("click", clearFilters);
+    map.append(onMap);
+    groupNav.append(onSidebar);
+    moduleRows.set(module.id, { module, chapter, label, mapValue, sideValue });
   }
-  const head = el("div", "topic-head");
-  const heading = el("h3", "", showAll ? (type || "搜索结果") : (module?.title || "知识点"));
-  heading.tabIndex = -1;
-  head.append(heading);
-  const description = showAll
-    ? "跨模块检索 · " + visible.length + " 项"
-    : (module ? module.topics.length + " 项 · " + module.summary : "资料正在加载。");
-  const status = el("p", "", description);
-  status.setAttribute("role", "status");
-  head.append(status);
-  topicView.replaceChildren(head);
-  if (!visible.length) topicView.append(el("p", "", showAll ? "没有找到相应知识点。可以缩短关键词或更换题型。" : "请刷新页面或检查数据文件。"));
-  for (const entry of visible) topicView.append(renderTopic(entry, showAll));
 }
 
-function jumpToTopics() {
-  topicView.querySelector("h3").focus({ preventScroll: true });
-  const target = matchMedia("(max-width: 590px)").matches ? topicView : byId("knowledge");
-  target.scrollIntoView({ block: "start" });
+function updateProgress() {
+  let total = 0;
+  const counts = new Map(modules.map(({ id }) => [id, 0]));
+  for (const [key, { entry, card, badge }] of topicRows) {
+    const passed = topicPassed(key);
+    badge.textContent = passed ? "已完成" : "未完成";
+    card.classList.toggle("is-complete", passed);
+    if (passed) {
+      counts.set(entry.module.id, counts.get(entry.module.id) + 1);
+      total += 1;
+    }
+  }
+  const progress = byId("study-progress");
+  progress.max = entries.length;
+  progress.value = total;
+  byId("progress-label").textContent = `${total} / ${entries.length} 已完成`;
+  for (const [id, { module, label, mapValue, sideValue }] of moduleRows) {
+    const count = counts.get(id);
+    const ratio = `${count}/${module.topics.length}`;
+    label.textContent = `${ratio} 完成`;
+    mapValue.textContent = ratio;
+    sideValue.textContent = ratio;
+  }
 }
 
-document.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-module], button[data-type]");
-  if (!button) return;
-  if (button.dataset.module) {
-    activeModule = button.dataset.module;
-    typeFilter.value = "";
-  } else {
-    typeFilter.value = button.dataset.type;
+function filterTopics() {
+  const terms = search.value.toLowerCase().trim().split(/\s+/u).filter(Boolean);
+  const status = statusFilter.value;
+  const visibleModules = new Set();
+  let visible = 0;
+  for (const [key, { entry, card, haystack }] of topicRows) {
+    const matchesStatus = !status || topicPassed(key) === (status === "done");
+    card.hidden = !matchesStatus || !terms.every((term) => haystack.includes(term));
+    if (!card.hidden) {
+      visibleModules.add(entry.module.id);
+      visible += 1;
+    }
   }
+  for (const [id, { chapter }] of moduleRows) chapter.hidden = !visibleModules.has(id);
+  byId("filter-result").textContent = `显示 ${visible} 个知识点`;
+  byId("no-results").hidden = visible > 0;
+}
+
+function clearFilters() {
   search.value = "";
-  renderTopics();
-  if (!button.closest(".module-pane") || matchMedia("(max-width: 590px)").matches) jumpToTopics();
-});
-search.addEventListener("input", renderTopics);
-typeFilter.addEventListener("change", renderTopics);
-document.querySelector(".filters").addEventListener("submit", (event) => event.preventDefault());
-
-function updateCuttingDemo() {
-  const diameter = byId("diameter");
-  const feed = byId("feed");
-  const rpm = byId("rpm").valueAsNumber;
-  const d = diameter.valueAsNumber;
-  const f = feed.valueAsNumber;
-  const diameterValid = Number.isFinite(d) && diameter.validity.valid;
-  const feedValid = Number.isFinite(f) && feed.validity.valid;
-  byId("rpm-out").value = rpm.toLocaleString("zh-CN") + " r/min";
-  byId("cut-speed").textContent = diameterValid ? (Math.PI * d * rpm / 1000).toFixed(1) : "—";
-  byId("feed-speed").textContent = feedValid ? Number((f * rpm).toFixed(2)).toString() : "—";
-  byId("cut-meter").value = diameterValid ? rpm / 2000 : 0;
-  byId("feed-meter").value = feedValid ? rpm / 2000 : 0;
-  byId("demo-note").textContent = diameterValid && feedValid
-    ? "以给定加工直径计算。每条进度条的满格对应当前输入下 2,000 r/min 的速度。"
-    : "请输入 1–1,000 mm 的直径和 0.01–10 mm/r 的进给量。";
+  statusFilter.value = "";
+  filterTopics();
 }
 
-for (const field of ["diameter", "feed", "rpm"]) byId(field).addEventListener("input", updateCuttingDemo);
-byId("module-total").textContent = modules.length;
-byId("topic-total").textContent = entries.length;
-byId("type-total").textContent = new Set(entries.map(({ topic }) => topic.type)).size;
-buildMap();
-buildDirectory();
-buildTypes();
-renderTopics();
+function buildApplication([title, prompt, points], index) {
+  const card = el("details", "application");
+  card.append(el("summary", "", `${index + 1}. ${title}`));
+  const body = el("div", "application-body");
+  const answer = el("details", "application-answer");
+  answer.append(el("summary", "", "查看参考要点"), explanationList(points));
+  body.append(studyText(prompt), answer);
+  card.append(body);
+  return card;
+}
+
+function buildExam(exam) {
+  const card = el("details", "exam-card");
+  card.id = "exam-" + exam.id;
+  const summary = el("summary", "exam-summary");
+  const heading = el("span", "exam-title");
+  const best = el("span", "exam-best");
+  heading.append(el("strong", "", exam.title), el("span", "", exam.description));
+  summary.append(heading, best);
+  const body = el("div", "exam-body");
+  const form = el("form", "exam-form");
+  const result = el("p", "exam-result");
+  result.setAttribute("role", "status");
+  result.tabIndex = -1;
+  result.hidden = true;
+
+  const questions = exam.questions.map((question, index) => buildQuestion(question, "q" + index, index + 1));
+  const actions = el("div", "exam-actions");
+  const count = el("span", "exam-count", `已答 0/${questions.length}`);
+  const submit = button("交卷并评分", "action-button", "submit");
+  const retry = button("重新作答", "secondary-button");
+  retry.hidden = true;
+  actions.append(submit, retry, count);
+  form.append(result, ...questions.map(({ field }) => field), actions);
+  form.addEventListener("change", () => {
+    count.textContent = `已答 ${[...new FormData(form)].length}/${questions.length}`;
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const answers = new FormData(form);
+    let correctCount = 0;
+    for (const [index, question] of questions.entries()) {
+      if (question.showReview(Number(answers.get("q" + index)), true)) correctCount += 1;
+      question.field.disabled = true;
+    }
+    const score = Math.round(100 * correctCount / questions.length);
+    const oldBest = examBest(exam.id);
+    if (score > oldBest || savedValue("exam:" + exam.id) === null) {
+      saveValue("exam:" + exam.id, score);
+    }
+    updateExamBest(exam.id);
+    result.textContent = `${score} / 100 分 · 答对 ${correctCount} / ${questions.length} 题`;
+    result.hidden = false;
+    submit.disabled = true;
+    retry.hidden = false;
+    result.focus();
+  });
+  retry.addEventListener("click", () => {
+    form.reset();
+    for (const question of questions) {
+      question.field.disabled = false;
+      question.clearReview();
+    }
+    count.textContent = `已答 0/${questions.length}`;
+    result.hidden = true;
+    submit.disabled = false;
+    retry.hidden = true;
+    form.querySelector("input").focus();
+  });
+
+  const applications = el("div", "applications");
+  applications.append(el("h3", "", "综合应用题 · 自评"),
+    ...exam.applications.map(buildApplication));
+  body.append(form, applications);
+  card.append(summary, body);
+  examRows.set(exam.id, best);
+  updateExamBest(exam.id);
+  return card;
+}
+
+function updateExamBest(id) {
+  const score = savedValue("exam:" + id);
+  examRows.get(id).textContent = score === null ? "未交卷" : `最高 ${examBest(id)} 分`;
+}
+
+buildModules();
+byId("knowledge-count").textContent = `${modules.length} 个模块 · ${entries.length} 个知识点`;
+byId("exam-list").append(...exams.map(buildExam));
 updateProgress();
-updateCuttingDemo();
+filterTopics();
+
+search.addEventListener("input", filterTopics);
+statusFilter.addEventListener("change", filterTopics);
+document.querySelector(".filters").addEventListener("submit", (event) => event.preventDefault());
+window.addEventListener("storage", (event) => {
+  if (!event.key || event.key.startsWith(storagePrefix)) {
+    updateProgress();
+    filterTopics();
+    for (const { id } of exams) updateExamBest(id);
+  }
+});
+
+const initialTopic = entries.find(({ key }) => location.hash === "#topic-" + key);
+if (initialTopic) topicRows.get(initialTopic.key).card.open = true;
