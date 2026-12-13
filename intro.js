@@ -23,6 +23,8 @@
   const wordContexts = new WeakMap();
   const wordKey = (text) => text.toLowerCase().replaceAll("’", "'");
   let selectedWord;
+  let wordRecordings;
+  let wordRecordingsLoading = false;
 
   function appendSentence(paragraph, sentence) {
     let position = 0;
@@ -80,7 +82,7 @@
     selectedWord = word;
     word.setAttribute("aria-pressed", "true");
     get("intro-selected-word").textContent = word.textContent;
-    speakWord.setAttribute("aria-label", "朗读单词 " + word.textContent);
+    updateWordAudioButton();
     get("intro-word-meaning").textContent = sentence.meanings?.[term] ?? vocabulary[term] ?? "见下方整句翻译。";
     const phrase = sentence.phrases.find(([text]) => {
       const start = sentence.text.indexOf(text);
@@ -97,6 +99,36 @@
     prompt.hidden = true;
     close.hidden = false;
     gloss.hidden = false;
+    loadWordRecordings();
+  }
+
+  function updateWordAudioButton() {
+    const label = wordRecordingsLoading ? "加载发音…" : "朗读单词";
+    speakWord.textContent = label;
+    speakWord.disabled = wordRecordingsLoading;
+    speakWord.setAttribute("aria-label", selectedWord ? label + " " + selectedWord.textContent : label);
+  }
+
+  async function loadWordRecordings() {
+    if (wordRecordings || wordRecordingsLoading) return;
+    audio.preload = "metadata";
+    wordRecordingsLoading = true;
+    wordAudioError.hidden = true;
+    updateWordAudioButton();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 18000);
+    try {
+      const response = await fetch("intro-word-audio.json?v=1", { signal: controller.signal });
+      if (!response.ok) throw new Error("Could not load word recordings");
+      wordRecordings = await response.json();
+    } catch {
+      wordAudioError.hidden = !selectedWord;
+    } finally {
+      clearTimeout(timeout);
+      audio.preload = "auto";
+      wordRecordingsLoading = false;
+      updateWordAudioButton();
+    }
   }
 
   function stopWordAudio() {
@@ -106,9 +138,17 @@
 
   function pronounceWord() {
     if (!selectedWord) return;
+    if (!wordRecordings) {
+      loadWordRecordings();
+      return;
+    }
     const word = selectedWord;
-    const filename = wordKey(word.textContent).replaceAll("'", "-");
-    const url = new URL("intro-words/" + encodeURIComponent(filename) + ".wav", document.baseURI).href;
+    const clip = wordRecordings[wordKey(word.textContent)];
+    if (typeof clip !== "string") {
+      wordAudioError.hidden = false;
+      return;
+    }
+    const url = "data:audio/mpeg;base64," + clip;
     audio.pause();
     stopWordAudio();
     if (wordAudio.src !== url) wordAudio.src = url;
@@ -157,4 +197,16 @@
   audio.addEventListener("error", () => {
     get("intro-audio-error").hidden = false;
   }, true);
+
+  if (location.hash === "#interview-intro") {
+    loadWordRecordings();
+  } else if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        loadWordRecordings();
+      }
+    }, { rootMargin: "550px 0px" });
+    observer.observe(section);
+  }
 })();
