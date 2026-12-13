@@ -3,15 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="山大机械考博 908 先进制造技术基础备考。按模块学习知识点，完成单点测试，再做综合卷。">
+  <meta name="description" content="山大机械考博备考。包含 908 知识点、综合卷和可点词翻译的英文自我介绍。">
   <meta name="theme-color" content="#101b1a">
   <title>山大机械考博 · 908 知识地图</title>
   <link rel="stylesheet" href="style.css?v=20261209">
+  <link rel="stylesheet" href="intro.css?v=1">
   <script defer src="fundamentals.js?v=20261209"></script>
   <script defer src="advanced.js?v=20261209"></script>
   <script defer src="topic-quiz.js?v=20261209"></script>
   <script defer src="mock-exams.js?v=20261209"></script>
   <script defer src="app.js?v=20261209"></script>
+  <script defer src="intro-content.js?v=1"></script>
+  <script defer src="intro.js?v=1"></script>
 </head>
 <body>
   <a class="skip-link" href="#knowledge">跳到知识点</a>
@@ -20,6 +23,7 @@
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>山大机械考博</a>
       <nav aria-label="页面导航">
         <a href="#knowledge">知识点</a>
+        <a href="#interview-intro">英文介绍</a>
         <a href="#mock-exams">综合试题</a>
       </nav>
     </div>
@@ -71,6 +75,64 @@
             <p id="no-results" class="empty-state" hidden>没有符合条件的知识点。可以缩短关键词或更换完成状态。</p>
             <div id="topic-view"></div>
             <noscript><p>请启用 JavaScript 查看知识点、作答和保存进度。</p></noscript>
+          </div>
+        </div>
+      </section>
+
+      <section id="interview-intro" class="section interview-section" aria-labelledby="intro-heading">
+        <div class="section-head">
+          <h2 id="intro-heading">英文自我介绍</h2>
+          <p>点任意英文单词，查看它在句中的中文意思和整句翻译。</p>
+        </div>
+        <div class="intro-card">
+          <div class="intro-listen">
+            <div class="intro-player">
+              <h3 id="intro-audio-heading">全文朗读</h3>
+              <audio id="intro-audio" controls preload="metadata" aria-labelledby="intro-audio-heading">
+                <source src="intro-audio.wav?v=1" type="audio/wav">
+                你的浏览器暂不支持播放音频。
+              </audio>
+            </div>
+            <label class="intro-speed" for="intro-rate">语速
+              <select id="intro-rate">
+                <option value="0.8">慢速 0.8×</option>
+                <option value="1" selected>常速 1×</option>
+              </select>
+            </label>
+          </div>
+          <p id="intro-audio-error" class="intro-audio-error" role="status" hidden>音频加载失败，请刷新页面后重试。</p>
+          <div class="intro-toolbar">
+            <div class="intro-modes" role="group" aria-label="阅读方式">
+              <button type="button" id="intro-word-mode" aria-pressed="true" aria-controls="intro-clickable">点词阅读</button>
+              <button type="button" id="intro-full-mode" aria-pressed="false" aria-controls="intro-full">全文阅读</button>
+            </div>
+            <label class="intro-zh-toggle"><input id="intro-show-zh" type="checkbox"> 显示中文对照</label>
+          </div>
+          <div class="intro-layout">
+            <article class="intro-reading" aria-label="自我介绍正文">
+              <div id="intro-clickable"></div>
+              <div id="intro-full" hidden></div>
+              <noscript><p>请启用 JavaScript 使用点词翻译和全文阅读。</p></noscript>
+            </article>
+            <aside id="intro-lookup" class="intro-lookup" aria-labelledby="intro-lookup-heading">
+              <div class="intro-lookup-head">
+                <h3 id="intro-lookup-heading">点词翻译</h3>
+                <button type="button" id="intro-close-gloss" class="intro-close-gloss" aria-label="关闭词义" hidden>×</button>
+              </div>
+              <p id="intro-prompt">点正文中的单词。</p>
+              <div id="intro-gloss" role="status" hidden>
+                <strong id="intro-selected-word" lang="en"></strong>
+                <p id="intro-word-meaning"></p>
+                <div id="intro-phrase" class="intro-phrase" hidden>
+                  <strong id="intro-phrase-text" lang="en"></strong>
+                  <p id="intro-phrase-meaning"></p>
+                </div>
+                <div class="intro-example">
+                  <p id="intro-sentence" lang="en"></p>
+                  <p id="intro-sentence-zh"></p>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       </section>
