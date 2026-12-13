@@ -14,10 +14,14 @@
   const fullMode = get("intro-full-mode");
   const showChinese = get("intro-show-zh");
   const audio = get("intro-audio");
+  const wordAudio = get("intro-word-audio");
+  const speakWord = get("intro-speak-word");
+  const wordAudioError = get("intro-word-audio-error");
   const rate = get("intro-rate");
   const layout = section.querySelector(".intro-layout");
   const wordPattern = /[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu;
   const wordContexts = new WeakMap();
+  const wordKey = (text) => text.toLowerCase().replaceAll("’", "'");
   let selectedWord;
 
   function appendSentence(paragraph, sentence) {
@@ -56,6 +60,7 @@
   }
 
   function clearGloss(restoreFocus = false) {
+    stopWordAudio();
     if (selectedWord) {
       selectedWord.setAttribute("aria-pressed", "false");
       if (restoreFocus) selectedWord.focus({ preventScroll: true });
@@ -68,12 +73,14 @@
   }
 
   function explainWord(word) {
+    stopWordAudio();
     const { sentence, index } = wordContexts.get(word);
-    const term = word.textContent.toLowerCase().replaceAll("’", "'");
+    const term = wordKey(word.textContent);
     selectedWord?.setAttribute("aria-pressed", "false");
     selectedWord = word;
     word.setAttribute("aria-pressed", "true");
     get("intro-selected-word").textContent = word.textContent;
+    speakWord.setAttribute("aria-label", "朗读单词 " + word.textContent);
     get("intro-word-meaning").textContent = sentence.meanings?.[term] ?? vocabulary[term] ?? "见下方整句翻译。";
     const phrase = sentence.phrases.find(([text]) => {
       const start = sentence.text.indexOf(text);
@@ -90,6 +97,25 @@
     prompt.hidden = true;
     close.hidden = false;
     gloss.hidden = false;
+  }
+
+  function stopWordAudio() {
+    wordAudio.pause();
+    wordAudioError.hidden = true;
+  }
+
+  function pronounceWord() {
+    if (!selectedWord) return;
+    const word = selectedWord;
+    const filename = wordKey(word.textContent).replaceAll("'", "-");
+    const url = new URL("intro-words/" + encodeURIComponent(filename) + ".wav", document.baseURI).href;
+    audio.pause();
+    stopWordAudio();
+    if (wordAudio.src !== url) wordAudio.src = url;
+    else wordAudio.currentTime = 0;
+    wordAudio.play().catch((error) => {
+      if (error.name !== "AbortError" && selectedWord === word) wordAudioError.hidden = false;
+    });
   }
 
   function setReadingMode(interactive) {
@@ -112,6 +138,8 @@
     if (word) explainWord(word);
   });
   close.addEventListener("click", () => clearGloss(true));
+  speakWord.addEventListener("click", pronounceWord);
+  audio.addEventListener("play", stopWordAudio);
   section.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && selectedWord) clearGloss(true);
   });

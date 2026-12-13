@@ -7,14 +7,14 @@
   <meta name="theme-color" content="#101b1a">
   <title>山大机械考博 · 908 知识地图</title>
   <link rel="stylesheet" href="style.css?v=20261209">
-  <link rel="stylesheet" href="intro.css?v=1">
+  <link rel="stylesheet" href="intro.css?v=2">
   <script defer src="fundamentals.js?v=20261209"></script>
   <script defer src="advanced.js?v=20261209"></script>
   <script defer src="topic-quiz.js?v=20261209"></script>
   <script defer src="mock-exams.js?v=20261209"></script>
   <script defer src="app.js?v=20261209"></script>
   <script defer src="intro-content.js?v=1"></script>
-  <script defer src="intro.js?v=1"></script>
+  <script defer src="intro.js?v=2"></script>
 </head>
 <body>
   <a class="skip-link" href="#knowledge">跳到知识点</a>
@@ -120,9 +120,14 @@
                 <button type="button" id="intro-close-gloss" class="intro-close-gloss" aria-label="关闭词义" hidden>×</button>
               </div>
               <p id="intro-prompt">点正文中的单词。</p>
-              <div id="intro-gloss" role="status" hidden>
-                <strong id="intro-selected-word" lang="en"></strong>
-                <p id="intro-word-meaning"></p>
+              <div id="intro-gloss" hidden>
+                <div class="intro-word-actions">
+                  <strong id="intro-selected-word" lang="en"></strong>
+                  <button type="button" id="intro-speak-word" class="intro-speak-word">朗读单词</button>
+                </div>
+                <p id="intro-word-meaning" role="status"></p>
+                <p id="intro-word-audio-error" class="intro-audio-error" role="status" hidden>单词音频加载失败，请重试。</p>
+                <audio id="intro-word-audio" preload="none" hidden></audio>
                 <div id="intro-phrase" class="intro-phrase" hidden>
                   <strong id="intro-phrase-text" lang="en"></strong>
                   <p id="intro-phrase-meaning"></p>

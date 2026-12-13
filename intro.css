@@ -88,7 +88,10 @@
 }
 #intro-prompt { font-size: 14px; color: var(--muted); }
 .intro-lookup p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.intro-word-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; min-height: 44px; }
 #intro-selected-word { color: var(--green); font-size: 21px; overflow-wrap: anywhere; }
+.intro-speak-word { min-height: 44px; padding: 4px 10px; border: 1px solid #a7c9b4; border-radius: 7px; color: var(--green); background: var(--green-bg); font-size: 14px; font-weight: 700; }
+.intro-speak-word:hover { border-color: var(--green); background: #d5eee0; }
 .intro-phrase, .intro-example { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 14px; }
 .intro-phrase strong { color: var(--green); }
 .intro-example p[lang="en"] { font-size: 14px; line-height: 1.55; }
