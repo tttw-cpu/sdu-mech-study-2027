@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="山大机械考博备考。包含 908 知识点、综合卷和可点词翻译的英文自我介绍。">
+  <meta name="description" content="山东大学机械考博 908 个人复习笔记。按先进制造技术专题整理助记词、论述题自测、单选题、综合卷和英文自我介绍。">
   <meta name="theme-color" content="#101b1a">
   <title>山大机械考博 · 908 知识地图</title>
-  <link rel="stylesheet" href="style.css?v=20261209">
+  <link rel="stylesheet" href="style.css?v=20261214">
   <link rel="stylesheet" href="intro.css?v=2">
-  <script defer src="fundamentals.js?v=20261209"></script>
-  <script defer src="advanced.js?v=20261209"></script>
-  <script defer src="topic-quiz.js?v=20261209"></script>
-  <script defer src="mock-exams.js?v=20261209"></script>
-  <script defer src="app.js?v=20261209"></script>
+  <script defer src="fundamentals.js?v=20261214"></script>
+  <script defer src="advanced.js?v=20261214"></script>
+  <script defer src="topic-quiz.js?v=20261214"></script>
+  <script defer src="mock-exams.js?v=20261214"></script>
+  <script defer src="app.js?v=20261214"></script>
   <script defer src="intro-content.js?v=3"></script>
   <script defer src="intro.js?v=5"></script>
 </head>
@@ -23,8 +23,9 @@
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>山大机械考博</a>
       <nav aria-label="页面导航">
         <a href="#knowledge">知识点</a>
+        <a href="#recall">论述题</a>
         <a href="#interview-intro">英文介绍</a>
-        <a href="#mock-exams">综合试题</a>
+        <a href="#mock-exams">综合卷</a>
       </nav>
     </div>
   </header>
@@ -34,12 +35,13 @@
         <div class="hero-copy">
           <p class="eyebrow">2027 博士备考 · 041 机械工程学院</p>
           <h1 id="title">先进制造技术<br><em>908 知识地图</em></h1>
-          <p class="hero-desc">按模块看要点和公式。答对单点测试后，进度会自动更新。</p>
+          <p class="hero-desc">按黄传真《先进制造技术》讲稿与复习资料整理。先看助记词，再复述要点，答对单选题即可记录进度。</p>
           <a class="primary" href="#knowledge">开始学习</a>
+          <a class="recall-link" href="#recall">论述题自测 · 18 题</a>
         </div>
         <div class="map-board">
-          <div class="map-header"><h2>学习进度</h2><strong id="progress-label">0 / 48</strong></div>
-          <progress id="study-progress" value="0" max="48" aria-label="已通过的知识点"></progress>
+          <div class="map-header"><h2>学习进度</h2><strong id="progress-label"></strong></div>
+          <progress id="study-progress" value="0" max="43" aria-label="已通过的知识点"></progress>
           <nav id="module-map" class="map-grid" aria-label="按模块跳转"></nav>
           <p id="save-note" class="save-note">进度保存在当前浏览器。</p>
         </div>
@@ -60,7 +62,7 @@
               <label class="search-box">
                 <span class="search-icon" aria-hidden="true"></span>
                 <span class="sr-only">搜索知识点</span>
-                <input id="search" type="search" placeholder="搜索尺寸链、磨削、增材…" autocomplete="off">
+                <input id="search" type="search" placeholder="搜索主轴、LIGA、插补…" autocomplete="off">
               </label>
               <label class="status-filter">
                 <span class="sr-only">按完成状态筛选</span>
@@ -77,6 +79,14 @@
             <noscript><p>请启用 JavaScript 查看知识点、作答和保存进度。</p></noscript>
           </div>
         </div>
+      </section>
+
+      <section id="recall" class="section" aria-labelledby="recall-heading">
+        <div class="section-head">
+          <h2 id="recall-heading">论述题自测</h2>
+          <p>按复习总纲的顺序练习。先试着口述，卡住时点题目看提示，再展开参考要点核对。</p>
+        </div>
+        <div id="recall-list"></div>
       </section>
 
       <section id="interview-intro" class="section interview-section" aria-labelledby="intro-heading">
@@ -150,7 +160,7 @@
           </div>
         </div>
         <div id="exam-list"></div>
-        <p class="sources-note">本页题目为原创备考练习。专业科目见 <a href="https://www.yz.sdu.edu.cn/info/1011/1503.htm">山东大学 2027 年博士招生专业目录</a>。</p>
+        <p class="sources-note">本站为个人备考笔记。论述题按复习资料整理，单选题和综合卷为原创练习。考试范围与题型以学院正式通知为准。<a href="https://www.yz.sdu.edu.cn/info/1011/1503.htm">山东大学 2027 年博士招生专业目录</a></p>
       </section>
     </div>
   </main>

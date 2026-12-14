@@ -5,7 +5,7 @@ const exams = window.mockExams;
 const entries = modules.flatMap((module) => module.topics.map((topic, index) => ({
   module, topic, key: `${module.id}-${index + 1}`
 })));
-const storagePrefix = "sdu-mech-study-2027-v2:";
+const storagePrefix = "sdu-mech-study-2027-amt-v3:";
 const byId = (id) => document.getElementById(id);
 const directory = byId("module-directory");
 const map = byId("module-map");
@@ -144,8 +144,28 @@ function studyText(text, tag = "p") {
 
 function explanationList(points) {
   const list = el("ul", "study-points");
-  for (const point of points) list.append(studyText(point, "li"));
+  for (const point of points) {
+    const separator = point.indexOf("　");
+    if (separator > 0 && separator < 22) {
+      const item = studyText(point.slice(separator + 1), "li");
+      item.prepend(el("strong", "point-label", point.slice(0, separator)));
+      list.append(item);
+    } else {
+      list.append(studyText(point, "li"));
+    }
+  }
   return list;
+}
+
+function reviewLink(topicKey) {
+  const { card, entry } = topicRows.get(topicKey);
+  const back = link("#" + card.id, "复习 · " + entry.topic.title);
+  back.addEventListener("click", () => {
+    clearFilters();
+    card.open = true;
+    card.querySelector("summary").focus({ preventScroll: true });
+  });
+  return back;
 }
 
 function buildQuestion(question, name, number) {
@@ -178,16 +198,7 @@ function buildQuestion(question, name, number) {
       choice.classList.toggle("correct-choice", index === answer);
       choice.classList.toggle("incorrect-choice", index === selected && !correct);
     }
-    if (includeLink && topicKey) {
-      const row = topicRows.get(topicKey);
-      const back = link(`#${row.card.id}`, "复习 · " + row.entry.topic.title);
-      back.addEventListener("click", () => {
-        clearFilters();
-        row.card.open = true;
-        row.card.querySelector("summary").focus({ preventScroll: true });
-      });
-      review.append(back);
-    }
+    if (includeLink && topicKey) review.append(reviewLink(topicKey));
     review.hidden = false;
     return correct;
   }
@@ -210,16 +221,14 @@ function buildTopic(entry) {
   summary.append(el("span", "topic-name", topic.title), type, badge);
 
   const body = el("div", "topic-body");
-  const knowledge = el("div", "study-block");
-  knowledge.append(el("h4", "", "知识要点"),
-    explanationList(topic.concept.split(/(?<=[。！？])\s*/u).filter(Boolean)));
-  body.append(knowledge);
-
   const cue = el("div", "study-block cue");
-  cue.append(el("h4", "", topic.formulas?.length ? "关键公式与条件" : "解题提示"));
-  if (topic.formulas?.length) cue.append(formulaCards(topic.formulas));
-  cue.append(studyText(topic.cue));
-  body.append(cue);
+  cue.append(el("h4", "", "助记词"), studyText(topic.cue));
+  const knowledge = el("details", "study-block knowledge-notes");
+  knowledge.open = true;
+  knowledge.append(el("summary", "", topic.formulas?.length ? "公式与例题" : "作答要点"));
+  if (topic.formulas?.length) knowledge.append(formulaCards(topic.formulas));
+  knowledge.append(explanationList(topic.points));
+  body.append(cue, knowledge);
 
   const form = el("form", "topic-test");
   const question = buildQuestion(window.topicQuizzes[key], "answer");
@@ -250,7 +259,7 @@ function buildTopic(entry) {
   card.append(summary, body);
   topicRows.set(key, {
     entry, card, badge,
-    haystack: [module.title, module.group, topic.title, topic.type, topic.concept, topic.cue,
+    haystack: [module.title, module.group, module.short, topic.title, topic.type, ...topic.points, topic.cue,
       topic.formulas ? JSON.stringify(topic.formulas) : ""].join(" ").toLowerCase()
   });
   return card;
@@ -269,7 +278,7 @@ function buildModules() {
     }
 
     const id = "module-" + module.id;
-    const theme = module.group === "先进制造" ? "advanced" : "base";
+    const theme = module.group === "制造技术与系统" ? "advanced" : "base";
     const chapter = el("section", "chapter " + theme);
     chapter.id = id;
     const heading = el("h3", "", module.title);
@@ -284,7 +293,8 @@ function buildModules() {
 
     const onMap = link("#" + id, undefined, "map-link " + theme);
     const mapValue = el("span", "map-value");
-    onMap.append(el("span", "map-dot"), el("span", "map-name", module.title), mapValue);
+    onMap.append(el("span", "map-dot"), el("span", "map-name", module.short), mapValue);
+    onMap.title = module.title;
     const onSidebar = link("#" + id, undefined, "module-link " + theme);
     const sideValue = el("span", "module-value");
     onSidebar.append(el("span", "map-dot"), el("span", "", module.title), sideValue);
@@ -345,12 +355,17 @@ function clearFilters() {
   filterTopics();
 }
 
-function buildApplication([title, prompt, points], index) {
+function buildApplication([title, prompt, points, topics = []], index) {
   const card = el("details", "application");
   card.append(el("summary", "", `${index + 1}. ${title}`));
   const body = el("div", "application-body");
   const answer = el("details", "application-answer");
   answer.append(el("summary", "", "查看参考要点"), explanationList(points));
+  if (topics.length) {
+    const related = el("div", "related-topics");
+    related.append(...topics.map(reviewLink));
+    answer.append(related);
+  }
   body.append(studyText(prompt), answer);
   card.append(body);
   return card;
@@ -432,6 +447,8 @@ function updateExamBest(id) {
 }
 
 buildModules();
+byId("recall-list").append(...window.reviewEssays.map(({ title, hint, points, topics }, index) =>
+  buildApplication([title, hint, points, topics], index)));
 byId("knowledge-count").textContent = `${modules.length} 个模块 · ${entries.length} 个知识点`;
 byId("exam-list").append(...exams.map(buildExam));
 updateProgress();
