@@ -118,7 +118,7 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 18000);
     try {
-      const response = await fetch("intro-word-audio.json?v=2", { signal: controller.signal });
+      const response = await fetch("intro-word-audio.json?v=3", { signal: controller.signal });
       if (!response.ok) throw new Error("Could not load word recordings");
       wordRecordings = await response.json();
     } catch {
