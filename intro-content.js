@@ -2,229 +2,185 @@ window.interviewIntroduction = {
   paragraphs: [
     [
       {
-        text: "Good morning, and thank you for the opportunity.",
-        chinese: "各位老师，上午好。感谢您给我这次面试机会。",
-        phrases: [
-          ["Good morning", "上午好"],
-          ["thank you for the opportunity", "感谢您给我这次机会"]
-        ]
+        text: "Good morning.",
+        chinese: "各位老师，上午好。",
+        phrases: [["Good morning", "上午好"]]
       },
       {
         text: "My name is Fuwei Tian.",
         chinese: "我叫田福威。",
-        phrases: [["Fuwei Tian", "田福威"]]
+        phrases: [["My name is", "我叫"], ["Fuwei Tian", "田福威"]]
       },
       {
-        text: "I received my bachelor’s degree from Yantai University and completed my master’s degree in mechanical engineering at Beijing University of Technology in 2024.",
-        chinese: "我本科毕业于烟台大学，2024 年在北京工业大学完成机械工程专业硕士学业。",
+        text: "Thank you for this opportunity.",
+        chinese: "感谢各位老师给我这次面试机会。",
+        phrases: [["Thank you for", "感谢您……"], ["this opportunity", "这次机会"]]
+      }
+    ],
+    [
+      {
+        text: "I earned my bachelor’s degree at Yantai University.",
+        chinese: "我在烟台大学获得了学士学位。",
         phrases: [
-          ["bachelor’s degree", "学士学位"],
-          ["Yantai University", "烟台大学"],
-          ["master’s degree", "硕士学位"],
+          ["earned my bachelor’s degree", "获得了学士学位"],
+          ["Yantai University", "烟台大学"]
+        ]
+      },
+      {
+        text: "I then studied mechanical engineering at Beijing University of Technology.",
+        chinese: "之后，我在北京工业大学学习机械工程。",
+        phrases: [
           ["mechanical engineering", "机械工程"],
-          ["Beijing University of Technology", "北京工业大学"],
+          ["Beijing University of Technology", "北京工业大学"]
+        ]
+      },
+      {
+        text: "I received my master’s degree in 2024.",
+        chinese: "我于 2024 年获得硕士学位。",
+        phrases: [
+          ["received my master’s degree", "获得了硕士学位"],
           ["in 2024", "在 2024 年"]
         ]
       }
     ],
     [
       {
-        text: "During my master’s studies, I focused on the design and optimization of lattice structures based on triply periodic minimal surfaces, or TPMS.",
-        chinese: "硕士期间，我主要研究基于三周期极小曲面的点阵结构设计与优化。三周期极小曲面的英文简称是 TPMS。",
+        text: "For my master’s thesis, I studied TPMS lattice structures.",
+        chinese: "我的硕士论文研究的是基于三周期极小曲面（TPMS）的点阵结构。",
         phrases: [
-          ["master’s studies", "硕士阶段的学习与研究"],
-          ["focused on", "专注于，以……为研究重点"],
-          ["design and optimization", "设计与优化"],
-          ["lattice structures", "点阵结构"],
-          ["based on", "基于"],
-          ["triply periodic minimal surfaces", "三周期极小曲面"]
+          ["master’s thesis", "硕士学位论文"],
+          ["TPMS lattice structures", "基于三周期极小曲面的点阵结构"]
         ],
-        meanings: { or: "也就是。这里引出前面术语的英文简称。" }
+        meanings: { for: "为做……。这里引出硕士论文的研究内容。", studied: "研究了，study 的过去式。" }
       },
       {
-        text: "I built parametric models, ran simulations to study their mechanical and thermal performance, and used multi-objective optimization to balance different design requirements.",
-        chinese: "我建立参数化模型，通过仿真分析这些结构的力学与热性能，再用多目标优化平衡不同的设计要求。",
+        text: "I built parametric models and ran simulations.",
+        chinese: "我建立了参数化模型，并进行了仿真。",
         phrases: [
-          ["parametric models", "参数化模型，可通过修改参数来调整几何形状"],
-          ["ran simulations", "开展仿真，运行仿真计算"],
-          ["mechanical and thermal performance", "力学与热性能"],
-          ["multi-objective optimization", "多目标优化，同时考虑多个设计目标"],
-          ["design requirements", "设计要求"]
+          ["built parametric models", "建立了参数化模型"],
+          ["ran simulations", "进行了仿真计算"]
         ]
-      },
-      {
-        text: "My thesis was recognized by my university as an outstanding master’s thesis.",
-        chinese: "我的硕士论文被学校评为优秀硕士论文。",
-        phrases: [
-          ["was recognized", "被认可，在这里指被评为"],
-          ["outstanding master’s thesis", "优秀硕士论文"]
-        ],
-        meanings: { was: "与 recognized 构成过去时的被动语态，表示「被评为」。" }
       }
     ],
     [
       {
-        text: "I currently work at a research institute in Binzhou, where I focus on the optimization and performance analysis of aerospace structures.",
-        chinese: "我目前在滨州的一家研究院工作，主要从事航空航天结构的优化与性能分析。",
-        phrases: [
-          ["research institute", "研究院"],
-          ["in Binzhou", "在滨州"],
-          ["focus on", "主要从事，着重于"],
-          ["performance analysis", "性能分析"],
-          ["aerospace structures", "航空航天结构"]
-        ],
-        meanings: { where: "在那里。这里指在前面提到的研究院。" }
+        text: "I wanted to answer two questions.",
+        chinese: "我想通过仿真回答两个问题。",
+        phrases: [["wanted to", "想要……"], ["answer two questions", "回答两个问题"]]
+      },
+      {
+        text: "How much load can these structures carry?",
+        chinese: "这些结构能承受多大的载荷？",
+        phrases: [["How much load", "多大的载荷"], ["these structures", "这些结构"]]
+      },
+      {
+        text: "How well do they transfer heat?",
+        chinese: "它们的传热效果怎么样？",
+        phrases: [["How well", "效果怎么样"], ["transfer heat", "传递热量"]]
+      },
+      {
+        text: "I used the results to improve the design.",
+        chinese: "我根据仿真结果改进了设计。",
+        phrases: [["the results", "仿真结果"], ["improve the design", "改进设计"]]
+      },
+      {
+        text: "My university recognized my thesis as outstanding.",
+        chinese: "我的论文被学校评为优秀硕士学位论文。",
+        phrases: [["recognized my thesis as outstanding", "将我的论文评为优秀"]]
       }
     ],
     [
       {
-        text: "For my PhD at Shandong University, I’d like to build on this experience in Dr. Luo’s group.",
-        chinese: "如果有机会在山东大学读博，我希望在罗老师的团队里继续深化这些研究经验。",
-        phrases: [
-          ["my PhD", "我的博士阶段"],
-          ["Shandong University", "山东大学"],
-          ["I’d like to", "我希望，我想"],
-          ["build on this experience", "在这段研究经历的基础上继续开展工作"],
-          ["Dr. Luo’s group", "罗老师的研究团队"]
-        ],
-        meanings: { build: "在 build on 中指以……为基础继续发展。" }
+        text: "I now work at a research institute in Binzhou.",
+        chinese: "我现在在滨州的一家研究院工作。",
+        phrases: [["work at", "在……工作"], ["research institute", "研究院"], ["in Binzhou", "在滨州"]]
       },
       {
-        text: "I’m particularly interested in using topology optimization to design lightweight lattice structures that can carry loads and transfer heat efficiently.",
-        chinese: "我尤其想用拓扑优化设计轻量化点阵结构，让结构既能承载，也能高效传热。",
-        phrases: [
-          ["interested in", "对……感兴趣"],
-          ["topology optimization", "拓扑优化，通过调整材料分布来满足设计目标"],
-          ["lightweight lattice structures", "轻量化点阵结构"],
-          ["carry loads", "承受载荷"],
-          ["transfer heat efficiently", "高效传热"]
-        ],
-        meanings: { that: "引出后面的说明，表示这些结构「能够……」。" }
-      },
-      {
-        text: "I’d also like to test whether these designs perform as predicted.",
-        chinese: "我也希望通过实验检验这些设计的表现是否符合预测。",
-        phrases: [
-          ["test whether", "检验是否"],
-          ["perform as predicted", "实际表现与预测一致"]
-        ],
-        meanings: { as: "与……一致，正如。" }
+        text: "I analyze aerospace structures and improve their design.",
+        chinese: "我主要分析航空航天结构的性能，并改进结构设计。",
+        phrases: [["aerospace structures", "航空航天结构"], ["improve their design", "改进这些结构的设计"]]
       }
     ],
     [
       {
         text: "Thank you for your time.",
-        chinese: "谢谢各位老师。",
-        phrases: [["Thank you for your time", "感谢各位老师抽出时间。"]]
+        chinese: "感谢各位老师抽出时间。",
+        phrases: [["Thank you for your time", "感谢您抽出时间。"]]
       }
     ]
   ],
   vocabulary: {
-    "2024": "二零二四年",
-    a: "一个／一家。不定冠词，用于第一次提到一类事物中的一个。",
+    "2024": "2024 年，读作 twenty twenty-four。",
+    a: "一，一家。这里修饰研究院。",
     aerospace: "航空航天的",
-    also: "也，还",
-    an: "一个。不定冠词，用在以元音音素开头的词前。",
-    analysis: "分析",
+    analyze: "分析",
     and: "和，并且",
-    as: "作为。这里和后面的内容一起说明被评为什么。",
+    answer: "回答",
+    as: "在这里与 recognized 连用，表示「评为」。",
     at: "在。这里引出学校或工作单位。",
-    "bachelor's": "学士的，本科阶段的",
-    balance: "平衡，兼顾",
-    based: "以……为基础",
+    "bachelor's": "学士的",
     beijing: "北京",
-    binzhou: "滨州，山东省的城市",
-    build: "建立，发展",
+    binzhou: "滨州",
     built: "建立了，build 的过去式。",
-    by: "由。这里引出评选你的论文的单位。",
-    can: "能够",
-    carry: "承担，承受",
-    completed: "完成了",
-    currently: "目前，现在",
+    can: "能，能够",
+    carry: "承受。carry a load 表示承受载荷。",
     degree: "学位",
     design: "设计",
-    designs: "设计方案，design 的复数。",
-    different: "不同的",
-    dr: "博士的称呼。这里指罗老师。",
-    during: "在……期间",
-    efficiently: "高效地",
+    do: "帮助构成疑问句的助动词，这里不用单独翻译。",
+    earned: "获得了，earn 的过去式。",
     engineering: "工程",
-    experience: "经历，经验",
-    focus: "把注意力集中在……，主要从事",
-    focused: "专注于，focus 的过去式。",
-    for: "为了／对于，也能引出感谢的原因。",
-    from: "从，来自",
+    for: "用来引出感谢的原因。",
     fuwei: "福威，名字。",
     good: "好的。和 morning 连用表示「上午好」。",
-    group: "团队，课题组",
     heat: "热量",
+    how: "如何，怎样。和 much 或 well 连用来询问数量或程度。",
     i: "我",
-    "i'd": "I would 的缩写。和 like to 连用表示「我想……」。",
-    "i'm": "I am 的缩写，意思是「我是／我处于……状态」。",
-    in: "在，用来引出时间、地点或专业领域。",
+    improve: "改进，改善",
+    in: "在。这里引出时间或地点。",
     institute: "研究院，研究所",
-    interested: "感兴趣的",
     is: "是",
-    lattice: "点阵，周期排列的结构单元。",
-    lightweight: "轻量化的，重量较轻的",
-    like: "想要。在 would like to 中表示「希望做……」。",
-    loads: "载荷，施加在结构上的力等外部作用。",
-    "luo's": "罗老师的。’s 表示所属关系。",
-    "master's": "硕士的，硕士阶段的",
-    mechanical: "机械的／力学的。修饰 engineering 时指机械工程，修饰 performance 时指力学性能。",
-    minimal: "极小的。minimal surface 是数学与工程术语「极小曲面」。",
+    lattice: "点阵，按一定规律排列的结构单元。",
+    load: "载荷，作用在结构上的外力等。",
+    "master's": "硕士的",
+    mechanical: "机械的",
     models: "模型，model 的复数。",
     morning: "上午，早晨",
-    "multi-objective": "多目标的",
+    much: "多少。how much 在这里询问载荷的大小。",
     my: "我的",
     name: "名字",
-    of: "……的，用来连接两个相关的人或事物。",
-    on: "在……上。focus on 表示「专注于」，based on 表示「基于」。",
-    opportunity: "机会。这里指面试机会。",
-    optimization: "优化",
-    or: "或者，也可表示「也就是」。",
-    outstanding: "优秀的，突出的",
-    parametric: "参数化的",
-    particularly: "尤其，特别",
-    perform: "表现，发挥作用",
-    performance: "性能，表现",
-    periodic: "周期性的",
-    phd: "博士学位；这里指博士学习阶段。",
-    predicted: "预测的。as predicted 表示「与预测一致」。",
-    ran: "运行了，run 的过去式。",
-    received: "获得了",
-    recognized: "被认可的，被评为的",
-    requirements: "要求，requirement 的复数。",
+    now: "现在，目前",
+    of: "……的。这里是学校英文名称的一部分。",
+    opportunity: "机会",
+    outstanding: "优秀的，杰出的",
+    parametric: "参数化的。改变参数就能调整模型的形状或尺寸。",
+    questions: "问题，question 的复数。",
+    ran: "运行了，run 的过去式。这里指进行了仿真。",
+    received: "获得了，receive 的过去式。",
+    recognized: "认可，认定。这里指学校评定论文。",
     research: "研究",
-    shandong: "山东",
-    simulations: "仿真，simulation 的复数。",
+    results: "结果，这里指仿真结果。",
+    simulations: "仿真，模拟计算",
     structures: "结构，structure 的复数。",
-    studies: "学习，学业。这里指硕士期间的学习与研究。",
-    study: "研究，分析",
-    surfaces: "曲面，surface 的复数。",
-    technology: "技术，科技",
-    test: "测试，检验",
+    studied: "学习了，study 的过去式。",
+    technology: "技术。这里是北京工业大学英文名称的一部分。",
     thank: "感谢",
-    that: "引出修饰前面名词的从句。",
-    the: "定冠词。指双方知道或前后文已限定的人或事物，中文常省略。",
-    their: "它们的。这里指前面说的点阵结构。",
-    thermal: "热的，与传热或温度相关的",
+    the: "定冠词，指前面提到的事物。",
+    their: "它们的，这里指航空航天结构的。",
+    then: "然后，之后",
     these: "这些",
     thesis: "学位论文",
-    this: "这，这段。这里指前面提到的研究经历。",
+    they: "它们，这里指前面提到的点阵结构。",
+    this: "这次，这个",
     tian: "田，姓氏。",
     time: "时间",
-    to: "用来引出动作，常表示「去做……」或「为了……」。",
-    topology: "拓扑",
-    tpms: "三周期极小曲面，读 T、P、M、S 四个字母。",
+    to: "后面接动词原形，表示想做的事或做事的目的。",
+    tpms: "三周期极小曲面（triply periodic minimal surfaces），逐个读 T、P、M、S。",
     transfer: "传递。transfer heat 指传递热量。",
-    triply: "在三个维度上。这里指沿三个空间方向具有周期性。",
+    two: "两个",
     university: "大学",
     used: "使用了，use 的过去式。",
-    using: "使用，采用",
-    was: "be 的过去式。可与过去分词构成被动语态。",
-    where: "在哪里／在那里",
-    whether: "是否",
+    wanted: "想要，want 的过去式。",
+    well: "好。how well 用来询问效果如何。",
     work: "工作",
     yantai: "烟台",
     you: "您，你们",
