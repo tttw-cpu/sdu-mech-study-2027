@@ -25,6 +25,8 @@
   let selectedWord;
   let wordRecordings;
   let wordRecordingsLoading = false;
+  let pendingSpeech;
+  const canSpeak = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
 
   function appendSentence(paragraph, sentence) {
     let position = 0;
@@ -103,9 +105,10 @@
   }
 
   function updateWordAudioButton() {
-    const label = wordRecordingsLoading ? "加载发音…" : "朗读单词";
+    const waiting = wordRecordingsLoading && !canSpeak;
+    const label = waiting ? "加载发音…" : "朗读单词";
     speakWord.textContent = label;
-    speakWord.disabled = wordRecordingsLoading;
+    speakWord.disabled = waiting;
     speakWord.setAttribute("aria-label", selectedWord ? label + " " + selectedWord.textContent : label);
   }
 
@@ -116,13 +119,13 @@
     wordAudioError.hidden = true;
     updateWordAudioButton();
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 18000);
+    const timeout = setTimeout(() => controller.abort(), 150000);
     try {
       const response = await fetch("intro-word-audio.json?v=4", { signal: controller.signal });
       if (!response.ok) throw new Error("Could not load word recordings");
       wordRecordings = await response.json();
     } catch {
-      wordAudioError.hidden = !selectedWord;
+      wordAudioError.hidden = canSpeak || !selectedWord;
     } finally {
       clearTimeout(timeout);
       audio.preload = "auto";
@@ -132,6 +135,10 @@
   }
 
   function stopWordAudio() {
+    if (pendingSpeech) {
+      pendingSpeech = null;
+      window.speechSynthesis.cancel();
+    }
     wordAudio.pause();
     wordAudioError.hidden = true;
   }
@@ -140,6 +147,21 @@
     if (!selectedWord) return;
     if (!wordRecordings) {
       loadWordRecordings();
+      if (canSpeak) {
+        audio.pause();
+        stopWordAudio();
+        const term = selectedWord.textContent;
+        const speech = new SpeechSynthesisUtterance(term === "TPMS" ? "T P M S" : term);
+        speech.lang = "en-US";
+        speech.rate = 0.85;
+        pendingSpeech = speech;
+        speech.onend = speech.onerror = (event) => {
+          if (pendingSpeech !== speech) return;
+          pendingSpeech = null;
+          wordAudioError.hidden = event.type !== "error";
+        };
+        window.speechSynthesis.speak(speech);
+      }
       return;
     }
     const word = selectedWord;
