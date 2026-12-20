@@ -2,6 +2,8 @@
 
 const modules = [...window.studyFundamentals, ...window.studyAdvanced];
 const exams = window.mockExams;
+const mnemonics = window.studyMnemonics;
+const mnemonicByTopic = new Map(mnemonics.flatMap(item => item.topics.map(key => [key, item])));
 const entries = modules.flatMap((module) => module.topics.map((topic, index) => ({
   module, topic, key: `${module.id}-${index + 1}`
 })));
@@ -168,6 +170,35 @@ function reviewLink(topicKey) {
   return back;
 }
 
+function buildMnemonics() {
+  const list = byId("mnemonic-list");
+  const toggleAll = byId("toggle-mnemonics");
+  const cards = [];
+  const allOpen = () => cards.every(card => card.open);
+  function updateLabel() {
+    toggleAll.textContent = allOpen() ? "全部收起" : "全部展开";
+  }
+  for (const [i, item] of mnemonics.entries()) {
+    const card = el("details", "mnemonic");
+    card.id = "mnemonic-" + item.topics[0];
+    const summary = el("summary");
+    summary.append(el("span", "mnemonic-index", String(i + 1).padStart(2, "0")),
+      el("span", "mnemonic-title", item.title), el("strong", "mnemonic-phrase", item.cue));
+    const links = el("div", "related-topics");
+    links.append(...item.topics.map(reviewLink));
+    card.append(summary, explanationList(item.points), links);
+    card.addEventListener("toggle", updateLabel);
+    cards.push(card);
+    list.append(card);
+    if (location.hash === "#" + card.id) card.open = true;
+  }
+  toggleAll.addEventListener("click", () => {
+    const open = !allOpen();
+    for (const card of cards) card.open = open;
+    updateLabel();
+  });
+}
+
 function buildQuestion(question, name, number) {
   const [prompt, options, answer, explanation, topicKey] = question;
   const field = el("fieldset", "question");
@@ -222,7 +253,18 @@ function buildTopic(entry) {
 
   const body = el("div", "topic-body");
   const cue = el("div", "study-block cue");
-  cue.append(el("h4", "", "助记词"), studyText(topic.cue));
+  const mnemonic = mnemonicByTopic.get(key);
+  if (mnemonic) {
+    const heading = el("h4", "", mnemonic.title + " · ");
+    const target = "#mnemonic-" + mnemonic.topics[0];
+    const jump = link(target, mnemonic.cue, "cue-link");
+    jump.addEventListener("click", () => { byId(target.slice(1)).open = true; });
+    heading.append(jump);
+    cue.append(heading);
+  } else {
+    cue.append(el("h4", "", "助记词"));
+  }
+  cue.append(studyText(topic.cue));
   const knowledge = el("details", "study-block knowledge-notes");
   knowledge.open = true;
   knowledge.append(el("summary", "", topic.formulas?.length ? "公式与例题" : "作答要点"));
@@ -260,6 +302,7 @@ function buildTopic(entry) {
   topicRows.set(key, {
     entry, card, badge,
     haystack: [module.title, module.group, module.short, topic.title, topic.type, ...topic.points, topic.cue,
+      mnemonic?.cue, mnemonic?.title,
       topic.formulas ? JSON.stringify(topic.formulas) : ""].join(" ").toLowerCase()
   });
   return card;
@@ -366,7 +409,8 @@ function buildApplication([title, prompt, points, topics = []], index) {
     related.append(...topics.map(reviewLink));
     answer.append(related);
   }
-  body.append(studyText(prompt), answer);
+  const cue = topics.map(key => mnemonicByTopic.get(key)?.cue).find(Boolean);
+  body.append(studyText(cue ? cue + "　" + prompt : prompt), answer);
   card.append(body);
   return card;
 }
@@ -447,6 +491,7 @@ function updateExamBest(id) {
 }
 
 buildModules();
+buildMnemonics();
 byId("recall-list").append(...window.reviewEssays.map(({ title, hint, points, topics }, index) =>
   buildApplication([title, hint, points, topics], index)));
 byId("knowledge-count").textContent = `${modules.length} 个模块 · ${entries.length} 个知识点`;

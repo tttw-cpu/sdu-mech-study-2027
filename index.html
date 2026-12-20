@@ -6,15 +6,15 @@
   <meta name="description" content="山东大学机械考博 908 个人复习笔记。按先进制造技术专题整理助记词、论述题自测、单选题、综合卷和英文自我介绍。">
   <meta name="theme-color" content="#101b1a">
   <title>山大机械考博 · 908 知识地图</title>
-  <link rel="stylesheet" href="style.css?v=20261214">
+  <link rel="stylesheet" href="style.css?v=mnemonics1">
   <link rel="stylesheet" href="intro.css?v=2">
   <script defer src="fundamentals.js?v=20261214"></script>
   <script defer src="advanced.js?v=20261214"></script>
-  <script defer src="topic-quiz.js?v=20261214"></script>
+  <script defer src="topic-quiz.js?v=mnemonics1"></script>
   <script defer src="mock-exams.js?v=20261214"></script>
-  <script defer src="app.js?v=20261214"></script>
-  <script defer src="intro-content.js?v=3"></script>
-  <script defer src="intro.js?v=5"></script>
+  <script defer src="app.js?v=mnemonics1"></script>
+  <script defer src="intro-content.js?v=4"></script>
+  <script defer src="intro.js?v=6"></script>
 </head>
 <body>
   <a class="skip-link" href="#knowledge">跳到知识点</a>
@@ -36,8 +36,11 @@
           <p class="eyebrow">2027 博士备考 · 041 机械工程学院</p>
           <h1 id="title">先进制造技术<br><em>908 知识地图</em></h1>
           <p class="hero-desc">按黄传真《先进制造技术》讲稿与复习资料整理。先看助记词，再复述要点，答对单选题即可记录进度。</p>
-          <a class="primary" href="#knowledge">开始学习</a>
-          <a class="recall-link" href="#recall">论述题自测 · 18 题</a>
+          <div class="study-shortcuts">
+            <a class="primary" href="#knowledge">开始学习</a>
+            <a class="recall-link" href="#mnemonics">助记口诀</a>
+            <a class="recall-link" href="#recall">论述题自测</a>
+          </div>
         </div>
         <div class="map-board">
           <div class="map-header"><h2>学习进度</h2><strong id="progress-label"></strong></div>
@@ -81,6 +84,17 @@
         </div>
       </section>
 
+      <section id="mnemonics" class="section" aria-labelledby="mnemonics-heading">
+        <div class="section-head">
+          <div class="mnemonic-heading">
+            <h2 id="mnemonics-heading">助记口诀</h2>
+            <button type="button" class="secondary-button" id="toggle-mnemonics" aria-controls="mnemonic-list">全部展开</button>
+          </div>
+          <p>看口诀，先试着说出每个字代表的考点。点开一行就能对照答案。</p>
+        </div>
+        <div id="mnemonic-list"></div>
+      </section>
+
       <section id="recall" class="section" aria-labelledby="recall-heading">
         <div class="section-head">
           <h2 id="recall-heading">论述题自测</h2>
@@ -99,7 +113,7 @@
             <div class="intro-player">
               <h3 id="intro-audio-heading">全文朗读</h3>
               <audio id="intro-audio" controls preload="none" aria-labelledby="intro-audio-heading">
-                <source src="intro-audio.mp3?v=3" type="audio/mpeg">
+                <source src="intro-audio.mp3?v=4" type="audio/mpeg">
                 你的浏览器暂不支持播放音频。
               </audio>
             </div>
