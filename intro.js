@@ -77,6 +77,7 @@
   }
 
   function explainWord(word) {
+    document.dispatchEvent(new Event("intro:active"));
     stopWordAudio();
     const { sentence, index } = wordContexts.get(word);
     const term = wordKey(word.textContent);
@@ -145,6 +146,7 @@
 
   function pronounceWord() {
     if (!selectedWord) return;
+    document.dispatchEvent(new Event("intro:active"));
     if (!wordRecordings) {
       loadWordRecordings();
       if (canSpeak) {
@@ -201,7 +203,14 @@
   });
   close.addEventListener("click", () => clearGloss(true));
   speakWord.addEventListener("click", pronounceWord);
-  audio.addEventListener("play", stopWordAudio);
+  audio.addEventListener("play", () => {
+    document.dispatchEvent(new Event("intro:active"));
+    stopWordAudio();
+  });
+  document.addEventListener("qa:active", () => {
+    audio.pause();
+    clearGloss();
+  });
   section.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && selectedWord) clearGloss(true);
   });
@@ -228,7 +237,7 @@
         observer.disconnect();
         loadWordRecordings();
       }
-    }, { rootMargin: "550px 0px" });
+    }, { rootMargin: "350px 0px 0px" });
     observer.observe(section);
   }
 })();

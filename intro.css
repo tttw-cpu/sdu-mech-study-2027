@@ -123,3 +123,57 @@
   .nav-shell .brand-mark { display: none; }
   .nav-shell nav { gap: 8px; }
 }
+
+.qa-settings, .qa-nav, .qa-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.qa-settings { flex-wrap: wrap; margin-bottom: 12px; gap: 0 14px; justify-content: flex-start; }
+.qa-settings .intro-speed { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.qa-nav { margin-bottom: 16px; padding: 9px; background: var(--green-bg); border-radius: 9px; }
+.qa-nav button, .qa-nav select, .qa-play {
+  background: white;
+  color: var(--green);
+  border: 1px solid #b0cfbd;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 7px;
+  min-height: 40px;
+  padding: 5px 13px;
+}
+.qa-nav select { text-align: center; min-width: 0; flex: 1; max-width: 370px; }
+.qa-nav button:not(:disabled):hover, .qa-play:hover { border-color: var(--green); }
+#qa-next, .qa-play[aria-pressed=true] { background: var(--green); color: white; border-color: var(--green); }
+.qa-play { min-width: 90px; }
+.qa-play:before { content: "▶"; font-size: .8em; margin-right: 6px; }
+.qa-play[aria-pressed=true]:before { content: "■"; }
+.qa-group { padding: 2px 6px 16px; }
+.qa-group + .qa-group { padding-top: 14px; border-top: 1px solid var(--line); }
+.qa-head { margin-bottom: 6px; }
+.qa-head h3 { margin: 0; font-size: 15px; color: var(--green); }
+.qa-question .intro-english { font-size: clamp(19px, 2vw, 23px); font-weight: 600; line-height: 1.55; }
+.qa-translation, #qa-prompt, #qa-context { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.qa-no-zh .qa-translation { display: none; }
+.qa-key { color: var(--green); font-weight: 700; }
+.qa-help { padding-bottom: 0; }
+.qa-help .qa-head h3 { color: var(--amber-ink); }
+.qa-help .intro-english { font-size: 17px; }
+#qa-term { font-size: 20px; color: var(--green); overflow-wrap: anywhere; }
+#qa-reveal { width: 100%; min-height: 48px; }
+@media (max-width: 545px) {
+  .nav-lang { display: none; }
+  .qa-settings { justify-content: space-between; gap: 2px 6px; }
+  .qa-settings .intro-speed { margin: 0; gap: 3px; }
+  .qa-settings .intro-zh-toggle { font-size: 13px; gap: 4px; }
+  .qa-settings .intro-speed select { padding: 2px; }
+  .qa-nav { gap: 5px; padding: 6px; }
+  .qa-nav button, .qa-nav select { font-size: 13px; padding: 5px 7px; }
+  .qa-group { padding-inline: 1px; }
+}
+@media (max-width: 372px) {
+  .qa-settings { justify-content: flex-start; gap: 0 14px; }
+  .qa-settings .intro-zh-toggle { min-height: 36px; }
+  .qa-nav button { padding-inline: 5px; }
+}

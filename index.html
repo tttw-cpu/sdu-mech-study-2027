@@ -7,14 +7,16 @@
   <meta name="theme-color" content="#101b1a">
   <title>山大机械考博 · 908 知识地图</title>
   <link rel="stylesheet" href="style.css?v=mnemonics1">
-  <link rel="stylesheet" href="intro.css?v=2">
+  <link rel="stylesheet" href="intro.css?v=qa1">
   <script defer src="fundamentals.js?v=20261214"></script>
   <script defer src="advanced.js?v=20261214"></script>
   <script defer src="topic-quiz.js?v=mnemonics1"></script>
   <script defer src="mock-exams.js?v=20261214"></script>
   <script defer src="app.js?v=mnemonics1"></script>
   <script defer src="intro-content.js?v=4"></script>
-  <script defer src="intro.js?v=7"></script>
+  <script defer src="intro.js?v=8"></script>
+  <script defer src="qa-content.js?v=1"></script>
+  <script defer src="qa.js?v=1"></script>
 </head>
 <body>
   <a class="skip-link" href="#knowledge">跳到知识点</a>
@@ -24,7 +26,8 @@
       <nav aria-label="页面导航">
         <a href="#knowledge">知识点</a>
         <a href="#recall">论述题</a>
-        <a href="#interview-intro">英文介绍</a>
+        <a href="#interview-intro" aria-label="英文介绍"><span class="nav-lang">英文</span>介绍</a>
+        <a href="#interview-qa" aria-label="英语问答"><span class="nav-lang">英语</span>问答</a>
         <a href="#mock-exams">综合卷</a>
       </nav>
     </div>
@@ -40,6 +43,7 @@
             <a class="primary" href="#knowledge">开始学习</a>
             <a class="recall-link" href="#mnemonics">助记口诀</a>
             <a class="recall-link" href="#recall">论述题自测</a>
+            <a class="recall-link" href="#interview-qa">英语问答</a>
           </div>
         </div>
         <div class="map-board">
@@ -106,7 +110,7 @@
       <section id="interview-intro" class="section interview-section" aria-labelledby="intro-heading">
         <div class="section-head">
           <h2 id="intro-heading">英文自我介绍</h2>
-          <p>点任意英文单词，查看它在句中的中文意思和整句翻译。</p>
+          <p>点任意英文单词，查看它在句中的中文意思和整句翻译。<a href="#interview-qa">练习面试问答 ↓</a></p>
         </div>
         <div class="intro-card">
           <div class="intro-listen">
@@ -163,6 +167,60 @@
               </div>
             </aside>
           </div>
+        </div>
+      </section>
+
+      <section id="interview-qa" class="section" aria-labelledby="qa-heading">
+        <div class="section-head">
+          <h2 id="qa-heading">博士面试英语问答</h2>
+          <p>先听问题，试着用两三句话回答。点单词查意思，听发音。</p>
+        </div>
+        <div class="intro-card qa-card">
+          <div class="qa-settings">
+            <label class="intro-zh-toggle"><input type="checkbox" id="qa-zh" checked>中文对照</label>
+            <label class="intro-zh-toggle"><input type="checkbox" id="qa-practice">先隐藏回答</label>
+            <label class="intro-speed">语速
+              <select id="qa-rate"><option value="0.8">慢速 0.8×</option><option value="1" selected>常速 1×</option></select>
+            </label>
+          </div>
+          <div class="qa-nav">
+            <button id="qa-prev" type="button">上一题</button>
+            <select id="qa-picker" aria-label="选择面试问题"></select>
+            <button id="qa-next" type="button">下一题</button>
+          </div>
+          <div class="intro-layout">
+            <div id="qa-material">
+              <div class="qa-group qa-question">
+                <div class="qa-head"><h3 id="qa-number" aria-live="polite"></h3><button type="button" id="qa-q-play" class="qa-play">听提问</button></div>
+                <p id="qa-q" class="intro-english" lang="en"></p>
+                <p id="qa-qzh" class="qa-translation"></p>
+              </div>
+              <div class="qa-group">
+                <div class="qa-head"><h3>参考回答</h3><button type="button" id="qa-a-play" class="qa-play">听回答</button></div>
+                <button id="qa-reveal" type="button" class="secondary-button" hidden>查看参考回答</button>
+                <div id="qa-solution">
+                  <p class="intro-english" lang="en" id="qa-a"></p>
+                  <p id="qa-azh" class="qa-translation"></p>
+                </div>
+              </div>
+              <div class="qa-group qa-help">
+                <div class="qa-head"><h3>没听清时</h3><button id="qa-help-play" type="button" class="qa-play">听例句</button></div>
+                <p class="intro-english" id="qa-help" lang="en"></p>
+                <p id="qa-helpzh" class="qa-translation"></p>
+              </div>
+            </div>
+            <aside id="qa-lookup" class="intro-lookup" aria-label="面试问答点词翻译">
+              <div class="intro-lookup-head"><h3>点词翻译</h3><button type="button" id="qa-close" class="intro-close-gloss" aria-label="关闭词义" hidden>×</button></div>
+              <p id="qa-prompt">点英文单词查看释义。回答中加粗的词组可以帮你记住要点。</p>
+              <div id="qa-gloss" hidden>
+                <div class="intro-word-actions"><strong lang="en" id="qa-term"></strong><button type="button" id="qa-w-play" class="qa-play">朗读单词</button></div>
+                <p id="qa-meaning" role="status"></p>
+                <p id="qa-context" class="intro-example"></p>
+              </div>
+            </aside>
+          </div>
+          <p id="qa-error" class="intro-audio-error" role="status" hidden>发音暂时无法播放，请检查网络后重试。</p>
+          <audio id="qa-audio" preload="none" hidden></audio>
         </div>
       </section>
 
